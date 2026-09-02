@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Risk Manager - Fraud Shield</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f9;
+      display: flex;
+      justify-content: center;
+      padding: 40px;
+    }
+    .container {
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      width: 380px;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0 16px 0;
+      box-sizing: border-box;
+    }
+    button {
+      background-color: #0056d2;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .hidden { display: none; }
+    .result-box {
+      padding: 15px;
+      border-radius: 6px;
+      margin-top: 15px;
+    }
+    .low-risk { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .med-risk { background: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
+    .high-risk { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>AI Risk Manager</h2>
+    <form id="riskForm">
+      <label>Transaction Amount (₹):</label>
+      <input type="number" id="amount" required placeholder="e.g. 5000">
+
+      <label>Transaction Location:</label>
+      <select id="location">
+        <option value="Home City">Home City</option>
+        <option value="Different State">Different State</option>
+        <option value="International">International (High Risk)</option>
+      </select>
+
+      <label>Device Type:</label>
+      <select id="device">
+        <option value="Trusted Device">Registered Mobile/Laptop</option>
+        <option value="Unknown Device">New / Unknown Device</option>
+      </select>
+
+      <label>Time of Transaction:</label>
+      <select id="time">
+        <option value="Normal">Daytime (6 AM - 11 PM)</option>
+        <option value="Odd">Midnight (12 AM - 5 AM)</option>
+      </select>
+
+      <button type="button" onclick="analyzeRisk()">Analyze Risk</button>
+    </form>
+
+    <div id="resultBox" class="result-box hidden">
+      <h3 id="riskScoreText"></h3>
+      <p id="riskReason"></p>
+    </div>
+  </div>
+
+  <script>
+    function analyzeRisk() {
+      const amount = parseFloat(document.getElementById('amount').value);
+      const location = document.getElementById('location').value;
+      const device = document.getElementById('device').value;
+      const time = document.getElementById('time').value;
+
+      if (isNaN(amount)) {
+        alert("Please enter a valid amount!");
+        return;
+      }
+
+      let score = 0;
+      let reasons = [];
+
+      if (amount > 50000) { score += 40; reasons.push("Large transaction amount detected."); }
+      if (location === "International") { score += 35; reasons.push("Transaction from a high-risk foreign location."); }
+      if (device === "Unknown Device") { score += 20; reasons.push("Unrecognized hardware signature."); }
+      if (time === "Odd") { score += 15; reasons.push("Unusual activity time (Late Night)."); }
+
+      const resultBox = document.getElementById('resultBox');
+      const riskScoreText = document.getElementById('riskScoreText');
+      const riskReason = document.getElementById('riskReason');
+
+      resultBox.className = "result-box";
+
+      if (score >= 60) {
+        resultBox.classList.add("high-risk");
+        riskScoreText.innerText = "Risk Level: HIGH RISK (" + score + "/100)";
+      } else if (score >= 30) {
+        resultBox.classList.add("med-risk");
+        riskScoreText.innerText = "Risk Level: MEDIUM RISK (" + score + "/100)";
+      } else {
+        resultBox.classList.add("low-risk");
+        riskScoreText.innerText = "Risk Level: LOW RISK (" + score + "/100)";
+        reasons.push("Transaction behavior looks consistent and safe.");
+      }
+
+      riskReason.innerHTML = reasons.map(r => `• ${r}`).join("<br>");
+    }
+  </script>
+</body>
+</html>
